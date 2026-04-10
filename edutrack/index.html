@@ -1,0 +1,2434 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduTrack – Smart Student Performance Monitoring</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #c026d3;
+            --bg-color: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .mesh-bg {
+            background-color: #f8fafc;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(192, 38, 211, 0.08) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        .bento {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.04), 0 0 2px rgba(0, 0, 0, 0.02);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .grad-text {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .grad-bg {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .app-container {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .app-container.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .auth-container {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .auth-container.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .view-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .view-section.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .sub-view {
+            display: none;
+            opacity: 0;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .sub-view.active {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover {
+            background: #f1f5f9;
+            color: var(--text-main);
+        }
+
+        .nav-item.active {
+            background: #eef2ff;
+            color: var(--primary);
+        }
+
+        .nav-item.active svg {
+            stroke: var(--primary);
+        }
+
+        .chart-bar {
+            transition: height 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .form-input:focus {
+            background-color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: #94a3b8;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 0.375rem;
+            margin-left: 0.25rem;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+            animation: slideUp 0.3s ease forwards;
+        }
+
+        .custom-checkbox {
+            appearance: none;
+            width: 1.125rem;
+            height: 1.125rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 0.375rem;
+            background-color: #f8fafc;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .custom-checkbox:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .custom-checkbox:checked::after {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 1px;
+            width: 5px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+    </style>
+</head>
+
+<body class="mesh-bg w-full h-screen relative">
+
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <div id="auth-view"
+        class="auth-container active w-full h-screen items-center justify-center p-4 relative z-40 overflow-y-auto">
+        <div class="bento w-full max-w-[460px] p-8 md:p-10 relative overflow-visible my-8">
+            <div
+                class="absolute -top-32 -right-32 w-64 h-64 bg-indigo-500 opacity-10 rounded-full blur-3xl pointer-events-none">
+            </div>
+            <div
+                class="absolute -bottom-32 -left-32 w-64 h-64 bg-fuchsia-500 opacity-10 rounded-full blur-3xl pointer-events-none">
+            </div>
+
+            <div class="flex flex-col items-center mb-8 relative z-10">
+                <div
+                    class="w-14 h-14 rounded-2xl grad-bg flex items-center justify-center font-extrabold text-2xl shadow-xl shadow-indigo-500/30 text-white mb-5">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                            d="M12 14l9-5-9-5-9 5 9 5z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                            d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z">
+                        </path>
+                    </svg>
+                </div>
+                <h1 id="auth-title" class="text-2xl font-extrabold text-slate-800 tracking-tight">Welcome Back</h1>
+                <p id="auth-subtitle" class="text-sm text-slate-500 font-medium mt-1.5 text-center">Enter your
+                    credentials to access your portal.</p>
+            </div>
+
+            <div class="flex p-1 bg-slate-100/70 rounded-xl mb-8 border border-slate-200/60 relative z-10">
+                <button id="tab-login" onclick="switchAuthTab('login')"
+                    class="flex-1 py-2 text-sm font-bold rounded-lg bg-white text-indigo-600 shadow-sm transition-all border border-slate-200/50">Sign
+                    In</button>
+                <button id="tab-register" onclick="switchAuthTab('register')"
+                    class="flex-1 py-2 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition-all border border-transparent">Sign
+                    Up</button>
+            </div>
+
+            <form id="login-form" class="auth-form active relative z-10" onsubmit="handleLogin(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label class="form-label">Account Type</label>
+                        <div class="relative">
+                            <select id="login-role"
+                                class="form-input appearance-none cursor-pointer pr-10 bg-white border-slate-200 shadow-sm">
+                                <option value="student">Student Portal</option>
+                                <option value="teacher">Faculty Portal</option>
+                                <option value="parent">Parent/Guardian Portal</option>
+                                <option value="admin">System Administrator</option>
+                            </select>
+                            <div
+                                class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-400">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label">Email Address</label>
+                        <input type="email" placeholder="name@edutrack.edu" value="jhon.doe@edutrack.edu"
+                            class="form-input" required>
+                    </div>
+                    <div>
+                        <label class="form-label">Password</label>
+                        <div class="relative">
+                            <input type="password" id="login-password" placeholder="••••••••" value="password123"
+                                class="form-input pr-12" required>
+                            <button type="button" onclick="togglePassword('login-password', 'login-eye')"
+                                class="absolute inset-y-0 right-0 px-4 flex items-center text-slate-400 hover:text-indigo-600 transition-colors outline-none">
+                                <svg id="login-eye" class="w-4 h-4" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                                    </path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1 pb-2">
+                        <label class="flex items-center gap-2 cursor-pointer group">
+                            <input type="checkbox" class="custom-checkbox" checked>
+                            <span
+                                class="text-xs font-semibold text-slate-500 group-hover:text-slate-700 transition-colors">Remember
+                                me</span>
+                        </label>
+                        <a href="#" onclick="showToast('Password reset link sent.', 'info')"
+                            class="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors">Forgot
+                            password?</a>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3.5 grad-bg text-white rounded-xl font-bold text-sm hover:shadow-lg hover:shadow-indigo-500/30 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                        Sign In
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+
+            <form id="register-form" class="auth-form relative z-10"
+                onsubmit="event.preventDefault(); showToast('Account creation successful! Please verify your email.', 'success'); switchAuthTab('login');">
+                <div class="space-y-4">
+                    <div>
+                        <label class="form-label">Full Name</label>
+                        <input type="text" placeholder="e.g. Jhon Doe " class="form-input" required>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="form-label">School Email</label>
+                            <input type="email" placeholder="name@school.edu" class="form-input" required>
+                        </div>
+                        <div>
+                            <label class="form-label">ID Number <span class="text-slate-400 font-medium"></span></label>
+                            <input type="text" placeholder="e.g. 2024-001" class="form-input">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="form-label">Register As</label>
+                        <div class="relative">
+                            <select class="form-input appearance-none cursor-pointer pr-10">
+                                <option>Student</option>
+                                <option>Parent / Guardian</option>
+                                <option>Faculty Member</option>
+                            </select>
+                            <div
+                                class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-400">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="form-label">Password</label>
+                            <div class="relative">
+                                <input type="password" id="reg-password" placeholder="••••••••" class="form-input pr-10"
+                                    required minlength="8">
+                                <button type="button" onclick="togglePassword('reg-password', 'reg-eye')"
+                                    class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-indigo-600 outline-none">
+                                    <svg id="reg-eye" class="w-4 h-4" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                                        </path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label">Confirm Password</label>
+                            <div class="relative">
+                                <input type="password" id="reg-confirm" placeholder="••••••••" class="form-input pr-10"
+                                    required>
+                                <button type="button" onclick="togglePassword('reg-confirm', 'reg-confirm-eye')"
+                                    class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-indigo-600 outline-none">
+                                    <svg id="reg-confirm-eye" class="w-4 h-4" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                                        </path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 pb-2">
+                        <label class="flex items-start gap-3 cursor-pointer group">
+                            <input type="checkbox" class="custom-checkbox mt-0.5" required>
+                            <span class="text-xs font-semibold text-slate-500 leading-relaxed">I agree to the <a
+                                    href="#" class="text-indigo-600 hover:underline">Terms of Service</a> and <a
+                                    href="#" class="text-indigo-600 hover:underline">Privacy Policy</a> of the
+                                institution.</span>
+                        </label>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3.5 bg-slate-800 text-white rounded-xl font-bold text-sm hover:bg-slate-900 hover:shadow-lg transition-all transform hover:-translate-y-0.5">
+                        Create Account
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="mobile-overlay" class="fixed inset-0 bg-slate-900/50 z-40 hidden opacity-0 transition-opacity duration-300"
+        onclick="toggleMobileMenu()"></div>
+
+    <div id="app-view" class="app-container w-full h-screen">
+
+        <aside id="sidebar"
+            class="w-64 bg-white/80 backdrop-blur-xl border-r border-slate-100 flex flex-col justify-between fixed inset-y-0 left-0 z-50 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-300 shadow-[4px_0_24px_rgba(0,0,0,0.02)]">
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-10">
+                    <div
+                        class="w-10 h-10 rounded-xl grad-bg flex items-center justify-center font-extrabold text-xl shadow-lg shadow-indigo-500/30 text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                d="M12 14l9-5-9-5-9 5 9 5z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z">
+                            </path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span
+                            class="font-extrabold text-2xl tracking-tight text-slate-800 block leading-none">EduTrack</span>
+                        <span class="text-[10px] font-bold text-slate-400 tracking-wider uppercase">Smart
+                            Monitoring</span>
+                    </div>
+                    <button onclick="toggleMobileMenu()" class="md:hidden ml-auto text-slate-400 hover:text-rose-500">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                <nav class="space-y-1.5" id="sidebar-nav"></nav>
+            </div>
+            <div class="p-6 border-t border-slate-100">
+                <div class="p-4 bg-indigo-50 rounded-2xl mb-4 border border-indigo-100/50">
+                    <h4 class="text-xs font-bold text-indigo-900 mb-1">Need Help?</h4>
+                    <p class="text-[10px] text-indigo-600 font-medium mb-3">Check the system guides or contact support.
+                    </p>
+                    <button onclick="openModal('support-center')"
+                        class="w-full py-2 bg-white text-indigo-700 text-xs font-bold rounded-xl shadow-sm hover:shadow transition-all">Support
+                        Center</button>
+                </div>
+                <button onclick="handleLogout()"
+                    class="flex items-center gap-3 text-slate-500 hover:text-rose-500 transition-colors w-full px-4 py-2 rounded-xl font-medium text-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                        </path>
+                    </svg>
+                    Log Out
+                </button>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col h-screen relative">
+
+            <header
+                class="h-20 bg-white/60 backdrop-blur-md border-b border-slate-100 flex items-center justify-between px-6 md:px-10 z-10 sticky top-0">
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleMobileMenu()" class="md:hidden text-slate-500 hover:text-indigo-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                    <h2 id="current-page-title" class="text-xl font-bold text-slate-800 hidden sm:block">Dashboard
+                        Overview</h2>
+                </div>
+
+                <div class="flex items-center gap-4 md:gap-6">
+                    <button onclick="openModal('notifications')"
+                        class="relative text-slate-400 hover:text-indigo-600 transition-colors bg-white p-2 rounded-full border border-slate-100 shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
+                            </path>
+                        </svg>
+                        <span
+                            class="absolute top-1 right-1 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white"></span>
+                    </button>
+                    <div class="w-px h-8 bg-slate-200 hidden sm:block"></div>
+                    <div class="flex items-center gap-3 cursor-pointer group" onclick="openModal('profile-settings')">
+                        <div class="text-right hidden sm:block">
+                            <p id="user-name"
+                                class="text-sm font-bold text-slate-800 group-hover:text-indigo-600 transition-colors">
+                                Alex Carter</p>
+                            <p id="user-role-label"
+                                class="text-[11px] text-slate-500 font-semibold uppercase tracking-wide">BSCS Student
+                            </p>
+                        </div>
+                        <div id="user-avatar"
+                            class="w-10 h-10 rounded-full grad-bg flex items-center justify-center text-white font-bold shadow-md shadow-indigo-500/20 border-2 border-white">
+                            AC
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-4 md:p-8 pb-24" id="main-scroll-area">
+                <div class="max-w-7xl mx-auto w-full">
+
+                    <div id="view-student" class="view-section">
+                        <div id="student-dashboard" class="sub-view">
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6">
+                                <div
+                                    class="bento p-8 lg:col-span-12 grad-bg flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative overflow-hidden group">
+                                    <div
+                                        class="absolute -right-20 -top-20 w-80 h-80 bg-white opacity-10 rounded-full blur-3xl transition-transform duration-700 group-hover:scale-110">
+                                    </div>
+                                    <div class="relative z-10 w-full md:w-2/3">
+                                        <div class="flex items-center gap-2 mb-3">
+                                            <svg class="w-5 h-5 text-fuchsia-200" fill="none" stroke="currentColor"
+                                                viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                            </svg>
+                                            <span
+                                                class="inline-block text-fuchsia-100 text-xs font-bold uppercase tracking-wider">AI
+                                                Learning Insight</span>
+                                        </div>
+                                        <h1
+                                            class="text-3xl md:text-4xl font-extrabold text-white mb-3 tracking-tight leading-tight">
+                                            Excellent progress, Alex! You're dominating Web Dev.</h1>
+                                        <p class="text-white/80 font-medium text-sm md:text-base leading-relaxed">Your
+                                            recent scores in HTML/CSS frameworks put you in the top 10% of the batch. To
+                                            prepare for next week's module, review your MySQL queries.</p>
+                                    </div>
+                                    <button onclick="switchTab('student-ai', null, 'AI Study Plan')"
+                                        class="relative z-10 bg-white text-indigo-700 px-6 py-3.5 rounded-xl font-bold hover:shadow-xl hover:scale-105 transition-all whitespace-nowrap text-sm flex items-center gap-2">
+                                        Generate Study Plan
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M9 5l7 7-7 7"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+
+                                <div class="bento p-6 lg:col-span-4 flex flex-col justify-between cursor-pointer hover:border-indigo-200 transition-colors"
+                                    onclick="switchTab('student-grades', null, 'Grades & Analytics')">
+                                    <div class="flex justify-between items-start mb-6">
+                                        <div>
+                                            <h2 class="text-lg font-bold text-slate-800">Current GWA</h2>
+                                            <p class="text-xs text-slate-500 font-medium mt-1">Springfield College - 1st
+                                                Sem</p>
+                                        </div>
+                                        <span class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl"><svg
+                                                class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                                    d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                            </svg></span>
+                                    </div>
+                                    <div>
+                                        <div class="flex items-baseline gap-2 mb-2">
+                                            <span class="text-6xl font-extrabold grad-text tracking-tighter">1.25</span>
+                                            <span class="text-sm text-slate-400 font-bold">/ 5.0</span>
+                                        </div>
+                                        <div class="w-full bg-slate-100 rounded-full h-2.5 mb-3 overflow-hidden">
+                                            <div class="grad-bg h-2.5 rounded-full" style="width: 85%"></div>
+                                        </div>
+                                        <p class="text-xs text-slate-500 font-semibold flex items-center gap-1">
+                                            <span class="text-emerald-500 flex items-center"><svg class="w-3 h-3 mr-0.5"
+                                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="3" d="M5 15l7-7 7 7"></path>
+                                                </svg> +0.25</span> improvement from midterms
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="bento p-6 lg:col-span-3 flex flex-col justify-between items-center text-center relative overflow-hidden cursor-pointer hover:border-indigo-200 transition-colors"
+                                    onclick="switchTab('student-attendance', null, 'Attendance')">
+                                    <h2 class="text-lg font-bold text-slate-800 w-full text-left mb-4">Attendance</h2>
+                                    <div class="relative w-36 h-36">
+                                        <svg class="w-full h-full transform -rotate-90">
+                                            <circle cx="72" cy="72" r="60" stroke="#f1f5f9" stroke-width="12"
+                                                fill="none"></circle>
+                                            <circle cx="72" cy="72" r="60" stroke="url(#attendGrad)" stroke-width="12"
+                                                fill="none" stroke-dasharray="377" stroke-dashoffset="22.62"
+                                                stroke-linecap="round" class="transition-all duration-1000"></circle>
+                                            <defs>
+                                                <linearGradient id="attendGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                    <stop offset="0%" stop-color="#4f46e5" />
+                                                    <stop offset="100%" stop-color="#c026d3" />
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                        <div class="absolute inset-0 flex items-center justify-center flex-col">
+                                            <span id="student-att-percentage-dash"
+                                                class="text-3xl font-extrabold text-slate-800">94%</span>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 w-full flex justify-between text-xs font-bold text-slate-500 px-4">
+                                        <div class="flex flex-col items-center"><span id="student-att-present-dash"
+                                                class="text-slate-800 text-sm">45</span>Present</div>
+                                        <div class="flex flex-col items-center"><span
+                                                class="text-rose-500 text-sm">3</span>Absent</div>
+                                    </div>
+                                </div>
+
+                                <div class="bento p-6 lg:col-span-5 flex flex-col">
+                                    <div class="flex justify-between items-center mb-5">
+                                        <h2 class="text-lg font-bold text-slate-800">Priority Tasks</h2>
+                                        <button onclick="switchTab('student-grades')"
+                                            class="text-xs font-bold text-indigo-600 hover:text-indigo-800">View
+                                            All</button>
+                                    </div>
+                                    <div class="space-y-3 flex-1 overflow-y-auto pr-2">
+                                        <div onclick="openModal('task', {title: 'Android Studio Project', due: 'Tomorrow', desc: 'Submit the final APK for the monitoring system prototype.', status: 'Pending'})"
+                                            class="flex gap-4 p-3.5 rounded-2xl bg-rose-50 border border-rose-100/50 items-start hover:shadow-sm transition-all cursor-pointer">
+                                            <div
+                                                class="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center text-rose-500 shrink-0">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                                                    viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                            </div>
+                                            <div class="flex-1">
+                                                <div class="flex justify-between items-start">
+                                                    <h4 class="text-sm font-bold text-slate-800">Android Studio Project
+                                                    </h4>
+                                                    <span
+                                                        class="text-[10px] font-bold text-rose-600 bg-rose-100 px-2 py-0.5 rounded-md">Due
+                                                        Tomorrow</span>
+                                                </div>
+                                                <p class="text-xs text-slate-500 mt-1 font-medium line-clamp-1">Submit
+                                                    the final APK for the monitoring system prototype.</p>
+                                            </div>
+                                        </div>
+                                        <div onclick="openModal('task', {title: 'Read: Database Optimization', due: 'In 3 Days', desc: 'Read the assigned chapter on MySQL optimization and query execution plans.', status: 'Pending'})"
+                                            class="flex gap-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-100 items-start hover:shadow-sm transition-all cursor-pointer">
+                                            <div
+                                                class="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center text-indigo-500 shrink-0">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                                                    viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                                    </path>
+                                                </svg>
+                                            </div>
+                                            <div class="flex-1">
+                                                <h4 class="text-sm font-bold text-slate-800">Read: Database Optimization
+                                                </h4>
+                                                <p class="text-xs text-slate-500 mt-1 font-medium">Assigned by Prof.
+                                                    Wilson • Est. 30 mins</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="student-grades" class="sub-view">
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                                <div class="bento p-6 lg:col-span-12 flex flex-col">
+                                    <div class="flex justify-between items-center mb-6">
+                                        <h2 class="text-xl font-bold text-slate-800">Full Academic Record</h2>
+                                        <button onclick="showToast('Transcript PDF is being generated...', 'success')"
+                                            class="text-xs font-bold text-white bg-indigo-600 px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors shadow-md shadow-indigo-500/20">Download
+                                            Transcript</button>
+                                    </div>
+                                    <div class="overflow-x-auto">
+                                        <table class="w-full text-left border-collapse min-w-[600px]">
+                                            <thead>
+                                                <tr
+                                                    class="bg-slate-50 text-xs font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                                                    <th class="p-4 pl-6 rounded-tl-xl">Course Name</th>
+                                                    <th class="p-4">Instructor</th>
+                                                    <th class="p-4">Units</th>
+                                                    <th class="p-4">Status</th>
+                                                    <th class="p-4 pr-6 text-right rounded-tr-xl">Final Grade</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="text-sm font-medium text-slate-700 divide-y divide-slate-50">
+                                                <tr class="hover:bg-slate-50 transition-colors cursor-pointer"
+                                                    onclick="openModal('course', {name: 'Advanced Web Development', instructor: 'Prof. Smith', grade: document.getElementById('student-grade-webdev').innerText})">
+                                                    <td class="p-4 pl-6 font-bold text-slate-800">Advanced Web
+                                                        Development</td>
+                                                    <td class="p-4 text-slate-500">Prof. Smith</td>
+                                                    <td class="p-4">3.0</td>
+                                                    <td class="p-4"><span
+                                                            class="text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md text-xs">Passed</span>
+                                                    </td>
+                                                    <td class="p-4 pr-6 text-right font-extrabold grad-text text-lg"
+                                                        id="student-grade-webdev">1.25</td>
+                                                </tr>
+                                                <tr class="hover:bg-slate-50 transition-colors cursor-pointer"
+                                                    onclick="openModal('course', {name: 'Database Management Systems', instructor: 'Prof. Davis', grade: '1.50'})">
+                                                    <td class="p-4 pl-6 font-bold text-slate-800">Database Management
+                                                        Systems</td>
+                                                    <td class="p-4 text-slate-500">Prof. Davis</td>
+                                                    <td class="p-4">3.0</td>
+                                                    <td class="p-4"><span
+                                                            class="text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md text-xs">Passed</span>
+                                                    </td>
+                                                    <td
+                                                        class="p-4 pr-6 text-right font-extrabold text-indigo-600 text-lg">
+                                                        1.50</td>
+                                                </tr>
+                                                <tr class="hover:bg-slate-50 transition-colors cursor-pointer"
+                                                    onclick="openModal('course', {name: 'Mobile Applications (Android)', instructor: 'Prof. Wilson', grade: '1.75'})">
+                                                    <td class="p-4 pl-6 font-bold text-slate-800">Mobile Applications
+                                                        (Android)</td>
+                                                    <td class="p-4 text-slate-500">Prof. Wilson</td>
+                                                    <td class="p-4">3.0</td>
+                                                    <td class="p-4"><span
+                                                            class="text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md text-xs">Passed</span>
+                                                    </td>
+                                                    <td
+                                                        class="p-4 pr-6 text-right font-extrabold text-indigo-600 text-lg">
+                                                        1.75</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="student-attendance" class="sub-view">
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <div
+                                    class="bento p-8 lg:col-span-1 flex flex-col items-center justify-center text-center">
+                                    <h2 class="text-xl font-bold text-slate-800 mb-6">Overall Attendance</h2>
+                                    <div class="relative w-48 h-48 mb-6">
+                                        <svg class="w-full h-full transform -rotate-90">
+                                            <circle cx="96" cy="96" r="80" stroke="#f1f5f9" stroke-width="16"
+                                                fill="none"></circle>
+                                            <circle cx="96" cy="96" r="80" stroke="url(#attendGradBig)"
+                                                stroke-width="16" fill="none" stroke-dasharray="502"
+                                                stroke-dashoffset="30.12" stroke-linecap="round"></circle>
+                                            <defs>
+                                                <linearGradient id="attendGradBig" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                    <stop offset="0%" stop-color="#4f46e5" />
+                                                    <stop offset="100%" stop-color="#c026d3" />
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                        <div class="absolute inset-0 flex items-center justify-center flex-col">
+                                            <span id="student-att-percentage"
+                                                class="text-4xl font-extrabold text-slate-800">94%</span>
+                                            <span class="text-xs text-slate-400 font-bold uppercase mt-1">Present
+                                                Rate</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-slate-500 font-medium">You have attended <span
+                                            id="student-att-present-desc" class="font-bold">45</span> out of 48 total
+                                        class sessions this semester. Keep it up!</p>
+                                </div>
+
+                                <div class="bento p-6 lg:col-span-2 flex flex-col">
+                                    <div class="flex justify-between items-center mb-5">
+                                        <h2 class="text-lg font-bold text-slate-800">Recent Logs</h2>
+                                        <button onclick="showToast('Fetching older records...', 'info')"
+                                            class="text-xs font-bold text-indigo-600">View History</button>
+                                    </div>
+                                    <div class="space-y-3" id="student-att-logs">
+                                        <div
+                                            class="flex items-center justify-between p-4 bg-emerald-50/50 border border-emerald-100 rounded-xl">
+                                            <div class="flex items-center gap-4">
+                                                <div
+                                                    class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                                                        viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                                    </svg>
+                                                </div>
+                                                <div>
+                                                    <h4 class="font-bold text-slate-800 text-sm">Advanced Web
+                                                        Development</h4>
+                                                    <p class="text-xs text-slate-500">Today • 8:00 AM</p>
+                                                </div>
+                                            </div>
+                                            <span
+                                                class="text-xs font-bold text-emerald-600 bg-emerald-100 px-3 py-1 rounded-full">Present</span>
+                                        </div>
+                                        <div
+                                            class="flex items-center justify-between p-4 bg-emerald-50/50 border border-emerald-100 rounded-xl">
+                                            <div class="flex items-center gap-4">
+                                                <div
+                                                    class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                                                        viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                                    </svg>
+                                                </div>
+                                                <div>
+                                                    <h4 class="font-bold text-slate-800 text-sm">Database Management
+                                                    </h4>
+                                                    <p class="text-xs text-slate-500">Friday • 1:00 PM</p>
+                                                </div>
+                                            </div>
+                                            <span
+                                                class="text-xs font-bold text-emerald-600 bg-emerald-100 px-3 py-1 rounded-full">Present</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="student-ai" class="sub-view">
+                            <div class="grid grid-cols-1 gap-6">
+                                <div
+                                    class="bento p-8 grad-bg flex flex-col md:flex-row justify-between items-center gap-6 relative overflow-hidden">
+                                    <div
+                                        class="absolute -right-20 -top-20 w-80 h-80 bg-white opacity-10 rounded-full blur-3xl">
+                                    </div>
+                                    <div class="relative z-10">
+                                        <div class="flex items-center gap-2 mb-2">
+                                            <svg class="w-5 h-5 text-fuchsia-200" fill="none" stroke="currentColor"
+                                                viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                            </svg>
+                                            <span
+                                                class="text-fuchsia-100 text-xs font-bold uppercase tracking-wider">Personalized
+                                                For You</span>
+                                        </div>
+                                        <h1 class="text-3xl font-extrabold text-white mb-2">Your AI-Generated Study Plan
+                                        </h1>
+                                        <p class="text-white/80 font-medium text-sm">Based on your recent performance,
+                                            here are targeted areas to improve.</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="bento p-6 border-l-4 border-indigo-500 flex flex-col justify-between">
+                                        <div>
+                                            <h3 class="text-lg font-bold text-slate-800 mb-2">1. Master Advanced SQL
+                                                Joins</h3>
+                                            <p class="text-sm text-slate-500 mb-4">Your quiz results show a 15% drop in
+                                                accuracy when dealing with complex multi-table queries.</p>
+                                        </div>
+                                        <button onclick="showToast('Loading SQL Practice Module...')"
+                                            class="self-start text-xs font-bold text-indigo-600 bg-indigo-50 px-4 py-2 rounded-lg hover:bg-indigo-100 transition-colors">Start
+                                            Practice Module</button>
+                                    </div>
+                                    <div class="bento p-6 border-l-4 border-fuchsia-500 flex flex-col justify-between">
+                                        <div>
+                                            <h3 class="text-lg font-bold text-slate-800 mb-2">2. Review Android Activity
+                                                Lifecycle</h3>
+                                            <p class="text-sm text-slate-500 mb-4">Your recent app crash log indicates a
+                                                misunderstanding of onPause() and onResume().</p>
+                                        </div>
+                                        <button onclick="showToast('Opening Android Docs...')"
+                                            class="self-start text-xs font-bold text-fuchsia-600 bg-fuchsia-50 px-4 py-2 rounded-lg hover:bg-fuchsia-100 transition-colors">Read
+                                            Documentation</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="view-teacher" class="view-section">
+                        <div id="teacher-class" class="sub-view">
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <div
+                                    class="bento p-8 lg:col-span-3 grad-bg flex flex-col md:flex-row justify-between items-center gap-6 relative overflow-hidden">
+                                    <div
+                                        class="relative z-10 w-full flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                                        <div>
+                                            <h1 class="text-3xl font-extrabold text-white mb-2">BSCS 3A - Web
+                                                Development</h1>
+                                            <p class="text-white/80 font-medium text-sm">Class Overview & Performance
+                                                Management</p>
+                                        </div>
+                                        <div class="flex gap-3">
+                                            <button onclick="openModal('take-attendance')"
+                                                class="bg-white/20 hover:bg-white/30 backdrop-blur-md text-white px-4 py-2.5 rounded-xl font-bold text-sm transition-all border border-white/20 shadow-lg">Take
+                                                Attendance</button>
+                                            <button onclick="switchTab('teacher-grades', null, 'Gradebook')"
+                                                class="bg-white text-indigo-700 px-4 py-2.5 rounded-xl font-bold text-sm hover:shadow-xl hover:scale-105 transition-all">Manage
+                                                Grades</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bento p-6 flex items-center gap-5">
+                                    <div
+                                        class="w-16 h-16 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600">
+                                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
+                                            </path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wide">Total
+                                            Students</p>
+                                        <p class="text-3xl font-extrabold text-slate-800">42</p>
+                                    </div>
+                                </div>
+                                <div class="bento p-6 flex items-center gap-5">
+                                    <div
+                                        class="w-16 h-16 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+                                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+                                            </path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wide">Class
+                                            Average</p>
+                                        <p class="text-3xl font-extrabold text-slate-800">1.75</p>
+                                    </div>
+                                </div>
+                                <div class="bento p-6 flex items-center gap-5 border border-rose-100 bg-rose-50/30 cursor-pointer hover:bg-rose-100/50 transition-colors"
+                                    onclick="switchTab('teacher-interventions', null, 'Interventions')">
+                                    <div
+                                        class="w-16 h-16 rounded-2xl bg-rose-100 flex items-center justify-center text-rose-600 shadow-[0_0_15px_rgba(225,29,72,0.2)]">
+                                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                                            </path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-bold text-rose-500 uppercase tracking-wide">Needs
+                                            Intervention</p>
+                                        <p class="text-3xl font-extrabold text-rose-600">3</p>
+                                    </div>
+                                </div>
+                                <div class="bento p-0 lg:col-span-3 overflow-hidden">
+                                    <div
+                                        class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                                        <h2 class="text-lg font-bold text-slate-800">Student Roster & Quick Grades</h2>
+                                        <div class="relative">
+                                            <input type="text" placeholder="Search student..."
+                                                class="pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500 w-64">
+                                            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none"
+                                                stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <table class="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr
+                                                class="bg-white text-xs font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                                                <th class="p-4 pl-6">Student Name</th>
+                                                <th class="p-4">ID Number</th>
+                                                <th class="p-4">Attendance</th>
+                                                <th class="p-4">Current Grade</th>
+                                                <th class="p-4 pr-6 text-right">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="text-sm font-medium text-slate-700 divide-y divide-slate-50">
+                                            <tr class="hover:bg-slate-50 transition-colors cursor-pointer"
+                                                onclick="openModal('student-profile', {name: 'Alex Carter', id: '2024-0182', att: '94%', grade: document.getElementById('teacher-grade-jd').innerText})">
+                                                <td class="p-4 pl-6 flex items-center gap-3">
+                                                    <div
+                                                        class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs">
+                                                        AC</div>
+                                                    Alex Carter
+                                                </td>
+                                                <td class="p-4 text-slate-500">2024-0182</td>
+                                                <td class="p-4"><span
+                                                        class="text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md">94%</span>
+                                                </td>
+                                                <td class="p-4 font-bold text-slate-800" id="teacher-grade-jd">1.25</td>
+                                                <td class="p-4 pr-6 text-right">
+                                                    <button
+                                                        onclick="event.stopPropagation(); switchTab('teacher-grades', null, 'Gradebook')"
+                                                        class="text-indigo-600 hover:text-indigo-800 font-bold text-xs bg-indigo-50 px-3 py-1.5 rounded-lg transition-colors">Edit
+                                                        Grade</button>
+                                                </td>
+                                            </tr>
+                                            <tr class="hover:bg-slate-50 transition-colors cursor-pointer"
+                                                onclick="openModal('student-profile', {name: 'Mark Dela Cruz', id: '2024-0391', att: '72%', grade: '2.75'})">
+                                                <td class="p-4 pl-6 flex items-center gap-3">
+                                                    <div
+                                                        class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-xs">
+                                                        MD</div>
+                                                    Mark Dela Cruz
+                                                </td>
+                                                <td class="p-4 text-slate-500">2024-0391</td>
+                                                <td class="p-4"><span
+                                                        class="text-rose-600 bg-rose-50 px-2 py-1 rounded-md font-bold">72%
+                                                        Alert</span></td>
+                                                <td class="p-4 font-bold text-slate-800">2.75</td>
+                                                <td class="p-4 pr-6 text-right">
+                                                    <button
+                                                        onclick="event.stopPropagation(); openModal('schedule-meeting', {name: 'Mark Dela Cruz'})"
+                                                        class="text-rose-600 hover:text-rose-800 font-bold text-xs bg-rose-50 px-3 py-1.5 rounded-lg transition-colors">Intervene</button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="teacher-grades" class="sub-view">
+                            <div class="bento p-0 overflow-hidden lg:col-span-12">
+                                <div
+                                    class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                                    <div>
+                                        <h2 class="text-xl font-bold text-slate-800">Gradebook - Web Development</h2>
+                                        <p class="text-sm text-slate-500 font-medium mt-1">Batch Input Mode</p>
+                                    </div>
+                                    <button onclick="saveAllGrades()"
+                                        class="bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-md hover:-translate-y-0.5 transition-transform flex items-center gap-2">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M5 13l4 4L19 7"></path>
+                                        </svg>
+                                        Save All Changes
+                                    </button>
+                                </div>
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr
+                                            class="bg-white text-xs font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                                            <th class="p-4 pl-6">Student Name</th>
+                                            <th class="p-4">Midterm</th>
+                                            <th class="p-4">Finals</th>
+                                            <th class="p-4">Project</th>
+                                            <th class="p-4 pr-6 text-right">Final Grade</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="text-sm font-medium text-slate-700 divide-y divide-slate-50">
+                                        <tr class="hover:bg-slate-50 transition-colors">
+                                            <td class="p-4 pl-6 flex items-center gap-3">
+                                                <div
+                                                    class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs">
+                                                    AC</div>
+                                                Alex Carter
+                                            </td>
+                                            <td class="p-4"><input type="number" step="0.25" value="1.50"
+                                                    class="form-input !py-1.5 !px-3 w-20 text-center font-bold transition-colors">
+                                            </td>
+                                            <td class="p-4"><input type="number" step="0.25" value="1.25"
+                                                    class="form-input !py-1.5 !px-3 w-20 text-center font-bold transition-colors">
+                                            </td>
+                                            <td class="p-4"><input type="number" step="0.25" value="1.00"
+                                                    class="form-input !py-1.5 !px-3 w-20 text-center font-bold transition-colors">
+                                            </td>
+                                            <td class="p-4 pr-6 text-right">
+                                                <input type="number" step="0.25" value="1.25"
+                                                    id="teacher-input-jd-webdev"
+                                                    class="form-input !py-1.5 !px-3 w-20 text-center font-extrabold text-indigo-600 transition-colors border-indigo-200 inline-block">
+                                            </td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50 transition-colors">
+                                            <td class="p-4 pl-6 flex items-center gap-3">
+                                                <div
+                                                    class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-xs">
+                                                    MD</div>
+                                                Mark Dela Cruz
+                                            </td>
+                                            <td class="p-4"><input type="number" step="0.25" value="2.75"
+                                                    class="form-input !py-1.5 !px-3 w-20 text-center font-bold border-rose-200 focus:border-rose-500 transition-colors">
+                                            </td>
+                                            <td class="p-4"><input type="number" step="0.25" value="3.00"
+                                                    class="form-input !py-1.5 !px-3 w-20 text-center font-bold border-rose-200 focus:border-rose-500 transition-colors">
+                                            </td>
+                                            <td class="p-4"><input type="number" step="0.25" value="2.50"
+                                                    class="form-input !py-1.5 !px-3 w-20 text-center font-bold transition-colors">
+                                            </td>
+                                            <td class="p-4 pr-6 text-right">
+                                                <input type="number" step="0.25" value="2.75"
+                                                    class="form-input !py-1.5 !px-3 w-20 text-center font-extrabold text-rose-600 transition-colors border-rose-200 inline-block">
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div id="teacher-interventions" class="sub-view">
+                            <div class="bento p-8">
+                                <div class="flex justify-between items-center mb-8">
+                                    <div>
+                                        <h2 class="text-xl font-bold text-slate-800">Active Interventions Needed</h2>
+                                        <p class="text-sm text-slate-500 font-medium mt-1">Students at risk of failing
+                                            or dropping out.</p>
+                                    </div>
+                                    <button onclick="showToast('Generating AI intervention strategies...')"
+                                        class="bg-indigo-50 text-indigo-600 px-4 py-2 rounded-xl text-sm font-bold shadow-sm hover:bg-indigo-100 transition-colors">Generate
+                                        Strategies</button>
+                                </div>
+                                <div class="space-y-4">
+                                    <div
+                                        class="p-5 border border-rose-100 bg-rose-50/30 rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                                        <div class="flex items-center gap-4">
+                                            <div
+                                                class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center font-bold text-lg">
+                                                MD</div>
+                                            <div>
+                                                <h4 class="font-bold text-slate-800 text-base">Mark Dela Cruz</h4>
+                                                <p
+                                                    class="text-xs text-rose-600 font-medium bg-rose-100 inline-block px-2 py-0.5 rounded mt-1">
+                                                    Failing Grade Warning (2.75) • 3 Absences</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex gap-2 w-full md:w-auto">
+                                            <button onclick="openModal('schedule-meeting', {name: 'Mark Dela Cruz'})"
+                                                class="flex-1 md:flex-none px-4 py-2.5 text-xs font-bold bg-white text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors">Schedule
+                                                Meeting</button>
+                                            <button onclick="openModal('message-parent', {name: 'Mark Dela Cruz'})"
+                                                class="flex-1 md:flex-none px-4 py-2.5 text-xs font-bold bg-rose-500 text-white rounded-lg hover:bg-rose-600 shadow-sm transition-colors">Message
+                                                Parent</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="view-parent" class="view-section">
+                        <div id="parent-overview" class="sub-view">
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6">
+                                <div
+                                    class="bento p-8 lg:col-span-12 bg-white flex flex-col md:flex-row justify-between items-center gap-6 border-l-8 border-indigo-500">
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">
+                                            Monitoring Profile</p>
+                                        <h1 class="text-3xl font-extrabold text-slate-800 mb-2">Alex Carter</h1>
+                                        <p class="text-slate-500 font-medium text-sm">BS Computer Science - Year 3</p>
+                                    </div>
+                                    <div
+                                        class="px-6 py-3 bg-emerald-50 rounded-xl border border-emerald-100 flex items-center gap-3">
+                                        <div class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></div>
+                                        <span id="parent-att-status" class="font-bold text-emerald-700">Academic Status:
+                                            Excellent (On Track)</span>
+                                    </div>
+                                </div>
+                                <div class="bento p-6 lg:col-span-4 flex flex-col gap-4">
+                                    <div class="flex justify-between items-center">
+                                        <h2 class="text-lg font-bold text-slate-800">Recent Notices</h2>
+                                        <button onclick="switchTab('parent-alerts', null, 'Alerts & Notices')"
+                                            class="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors">View
+                                            All</button>
+                                    </div>
+                                    <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-xl flex gap-3 cursor-pointer hover:shadow-md transition-shadow"
+                                        onclick="openModal('alert', {title: 'Upcoming College Week', date: 'Just now', fullText: 'No regular classes next week due to College Week events. Attendance will be tracked through organization participation logs.'})">
+                                        <svg class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" fill="none"
+                                            stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                            </path>
+                                        </svg>
+                                        <div>
+                                            <h4 class="text-sm font-bold text-indigo-900">Upcoming College Week</h4>
+                                            <p class="text-xs text-indigo-700 mt-1 font-medium">No regular classes next
+                                                week due to events.</p>
+                                        </div>
+                                    </div>
+                                    <div class="bg-slate-50 border border-slate-100 p-4 rounded-xl flex gap-3 cursor-pointer hover:shadow-md transition-shadow"
+                                        onclick="openModal('alert', {title: 'Tuition Installment Due', date: '2 days ago', fullText: 'Please settle the mid-term balance by Friday. You may use the online portal or visit the cashier window.'})">
+                                        <svg class="w-5 h-5 text-slate-500 shrink-0 mt-0.5" fill="none"
+                                            stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                            </path>
+                                        </svg>
+                                        <div>
+                                            <h4 class="text-sm font-bold text-slate-800">Tuition Installment Due</h4>
+                                            <p class="text-xs text-slate-500 mt-1 font-medium">Please settle the
+                                                mid-term balance by Friday.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bento p-6 lg:col-span-8 flex flex-col">
+                                    <div class="flex justify-between items-center mb-6">
+                                        <h2 class="text-lg font-bold text-slate-800">Current Semester Grades</h2>
+                                        <button
+                                            onclick="showToast('Downloading Official Report Card PDF...', 'success')"
+                                            class="text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md px-4 py-2 rounded-lg transition-all">Download
+                                            Report Card</button>
+                                    </div>
+                                    <div class="space-y-4">
+                                        <div class="flex justify-between items-center p-4 bg-slate-50 rounded-2xl border border-slate-100 cursor-pointer hover:shadow-sm"
+                                            onclick="openModal('course', {name: 'Web Development', instructor: 'Prof. Smith', grade: document.getElementById('parent-grade-webdev').innerText})">
+                                            <div>
+                                                <span class="font-bold text-slate-700 block">Web Development</span>
+                                                <span class="text-xs text-slate-500">Prof. Smith</span>
+                                            </div>
+                                            <span class="grad-text font-extrabold text-xl"
+                                                id="parent-grade-webdev">1.25</span>
+                                        </div>
+                                        <div class="flex justify-between items-center p-4 bg-slate-50 rounded-2xl border border-slate-100 cursor-pointer hover:shadow-sm"
+                                            onclick="openModal('course', {name: 'Database Management', instructor: 'Prof. Davis', grade: '1.50'})">
+                                            <div>
+                                                <span class="font-bold text-slate-700 block">Database Management</span>
+                                                <span class="text-xs text-slate-500">Prof. Davis</span>
+                                            </div>
+                                            <span class="text-indigo-600 font-extrabold text-xl">1.50</span>
+                                        </div>
+                                        <div class="flex justify-between items-center p-4 bg-slate-50 rounded-2xl border border-slate-100 cursor-pointer hover:shadow-sm"
+                                            onclick="openModal('course', {name: 'Mobile App Dev (Android)', instructor: 'Prof. Wilson', grade: '1.75'})">
+                                            <div>
+                                                <span class="font-bold text-slate-700 block">Mobile App Dev
+                                                    (Android)</span>
+                                                <span class="text-xs text-slate-500">Prof. Wilson</span>
+                                            </div>
+                                            <span class="text-indigo-600 font-extrabold text-xl">1.75</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="parent-alerts" class="sub-view">
+                            <div class="bento p-8 max-w-4xl mx-auto">
+                                <div class="flex justify-between items-center mb-8">
+                                    <h2 class="text-xl font-bold text-slate-800">All Alerts & Notices</h2>
+                                    <button onclick="showToast('Marking all as read...', 'info')"
+                                        class="text-xs font-bold text-slate-500 hover:text-slate-700 transition-colors">Mark
+                                        All Read</button>
+                                </div>
+                                <div
+                                    class="space-y-4 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-slate-200 before:to-transparent">
+
+                                    <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active cursor-pointer"
+                                        onclick="openModal('alert', {title: 'Upcoming College Week', date: 'Just now', fullText: 'No regular classes next week due to Tech Club events. Attendance is required.'})">
+                                        <div
+                                            class="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white bg-indigo-100 text-indigo-500 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                                </path>
+                                            </svg>
+                                        </div>
+                                        <div
+                                            class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-2xl border border-slate-100 bg-white shadow-sm hover:shadow-md transition-shadow">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <h4 class="font-bold text-slate-800 text-sm">Upcoming College Week</h4>
+                                                <time
+                                                    class="text-[10px] font-bold text-indigo-500 bg-indigo-50 px-2 py-0.5 rounded">New</time>
+                                            </div>
+                                            <p class="text-xs text-slate-500 font-medium">No regular classes next week
+                                                due to Tech Club events.</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group cursor-pointer"
+                                        onclick="openModal('alert', {title: 'Tuition Installment Due', date: '2 days ago', fullText: 'Please settle the mid-term balance by Friday.'})">
+                                        <div
+                                            class="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white bg-amber-100 text-amber-500 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                                                </path>
+                                            </svg>
+                                        </div>
+                                        <div
+                                            class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-2xl border border-slate-100 bg-white shadow-sm hover:shadow-md transition-shadow">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <h4 class="font-bold text-slate-800 text-sm">Tuition Installment Due
+                                                </h4>
+                                                <time class="text-[10px] font-bold text-slate-400">2 days ago</time>
+                                            </div>
+                                            <p class="text-xs text-slate-500 font-medium">Please settle the mid-term
+                                                balance by Friday.</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group cursor-pointer"
+                                        onclick="openModal('alert', {title: 'Prelim Grades Posted', date: '1 week ago', fullText: 'All preliminary grades have been verified and published. Please check the dashboard.'})">
+                                        <div
+                                            class="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white bg-emerald-100 text-emerald-500 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                            </svg>
+                                        </div>
+                                        <div
+                                            class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-2xl border border-slate-100 bg-white shadow-sm hover:shadow-md transition-shadow">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <h4 class="font-bold text-slate-800 text-sm">Prelim Grades Posted</h4>
+                                                <time class="text-[10px] font-bold text-slate-400">1 week ago</time>
+                                            </div>
+                                            <p class="text-xs text-slate-500 font-medium">All preliminary grades have
+                                                been verified and published.</p>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="parent-messages" class="sub-view">
+                            <div class="bento p-0 overflow-hidden flex flex-col md:flex-row h-[600px]">
+                                <div class="w-full md:w-1/3 border-r border-slate-100 flex flex-col bg-slate-50/30">
+                                    <div class="p-4 border-b border-slate-100">
+                                        <h2 class="text-lg font-bold text-slate-800">Teacher Inbox</h2>
+                                    </div>
+                                    <div class="flex-1 overflow-y-auto p-2 space-y-2">
+                                        <div
+                                            class="p-3 bg-white border border-indigo-100 shadow-sm rounded-xl cursor-pointer relative overflow-hidden">
+                                            <div class="absolute left-0 top-0 bottom-0 w-1 bg-indigo-500"></div>
+                                            <div class="flex justify-between items-start mb-1 pl-2">
+                                                <span class="text-sm font-bold text-slate-800">Prof. Smith</span>
+                                                <span class="text-[10px] font-bold text-indigo-500">10:42 AM</span>
+                                            </div>
+                                            <p class="text-xs text-slate-500 font-medium truncate pl-2">Alex is doing
+                                                exceptional work in Web Dev...</p>
+                                        </div>
+                                        <div
+                                            class="p-3 bg-transparent hover:bg-white border border-transparent hover:border-slate-100 hover:shadow-sm rounded-xl cursor-pointer transition-all pl-3">
+                                            <div class="flex justify-between items-start mb-1">
+                                                <span class="text-sm font-bold text-slate-700">Prof. Davis</span>
+                                                <span class="text-[10px] font-bold text-slate-400">Yesterday</span>
+                                            </div>
+                                            <p class="text-xs text-slate-500 font-medium truncate">Just a reminder about
+                                                his database assignment...</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="w-full md:w-2/3 flex flex-col bg-white">
+                                    <div
+                                        class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                                        <div>
+                                            <h3 class="text-sm font-bold text-slate-800">Prof. Smith</h3>
+                                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Web
+                                                Development</p>
+                                        </div>
+                                        <div class="flex gap-2">
+                                            <button
+                                                class="p-2 text-slate-400 hover:text-indigo-600 transition-colors bg-white rounded-lg shadow-sm border border-slate-100"><svg
+                                                    class="w-4 h-4" fill="none" stroke="currentColor"
+                                                    viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z">
+                                                    </path>
+                                                </svg></button>
+                                        </div>
+                                    </div>
+                                    <div id="parent-chat-box" class="flex-1 p-6 overflow-y-auto flex flex-col gap-4">
+                                        <div class="flex flex-col items-start max-w-[80%]">
+                                            <div
+                                                class="bg-slate-100 text-slate-800 p-3.5 rounded-2xl rounded-tl-sm text-sm font-medium">
+                                                Good morning Mr. Carter! I wanted to let you know that Alex is doing
+                                                great in all of his subjects.
+                                            </div>
+                                            <span class="text-[10px] text-slate-400 font-bold mt-1 ml-1">10:42 AM</span>
+                                        </div>
+                                        <div class="flex flex-col items-end max-w-[80%] self-end">
+                                            <div
+                                                class="grad-bg text-white p-3.5 rounded-2xl rounded-tr-sm text-sm font-medium shadow-md shadow-indigo-500/20">
+                                                Thank you, Professor! We're very proud of him. I will pass the message
+                                                along.
+                                            </div>
+                                            <span class="text-[10px] text-slate-400 font-bold mt-1 mr-1">11:05 AM</span>
+                                        </div>
+                                    </div>
+                                    <div class="p-4 border-t border-slate-100 bg-slate-50/50">
+                                        <div class="relative flex">
+                                            <input type="text" id="parent-chat-input" placeholder="Type your message..."
+                                                onkeypress="if(event.key === 'Enter') sendParentMessage()"
+                                                class="w-full pl-4 pr-12 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none text-sm font-medium transition-all">
+                                            <button onclick="sendParentMessage()"
+                                                class="absolute right-2 top-2 p-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors shadow-sm">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                    viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="view-admin" class="view-section">
+                        <div id="admin-dashboard" class="sub-view">
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                                <div class="bento p-6 flex flex-col justify-between">
+                                    <span class="text-xs font-bold text-slate-400 uppercase">Active Students</span>
+                                    <span class="text-4xl font-extrabold text-slate-800 mt-2">2,450</span>
+                                </div>
+                                <div class="bento p-6 flex flex-col justify-between">
+                                    <span class="text-xs font-bold text-slate-400 uppercase">Active Faculty</span>
+                                    <span class="text-4xl font-extrabold text-slate-800 mt-2">128</span>
+                                </div>
+                                <div class="bento p-6 flex flex-col justify-between border-b-4 border-indigo-500">
+                                    <span class="text-xs font-bold text-indigo-500 uppercase">School Average GWA</span>
+                                    <span class="text-4xl font-extrabold grad-text mt-2">2.10</span>
+                                </div>
+                                <div class="bento p-6 flex flex-col justify-between border-b-4 border-emerald-500">
+                                    <span class="text-xs font-bold text-emerald-500 uppercase">System Uptime</span>
+                                    <span class="text-4xl font-extrabold text-emerald-600 mt-2">99.9%</span>
+                                </div>
+                            </div>
+                            <div class="bento p-8 flex flex-col min-h-[400px]">
+                                <div class="flex justify-between items-center mb-8">
+                                    <h2 class="text-xl font-bold text-slate-800">AI Predictive Analytics: At-Risk
+                                        Departments</h2>
+                                    <button onclick="openModal('analytics')"
+                                        class="bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-indigo-500/30 hover:-translate-y-0.5 transition-transform">Generate
+                                        Full Report</button>
+                                </div>
+                                <div onclick="openModal('analytics')"
+                                    class="cursor-pointer hover:bg-slate-100 transition-colors flex-1 bg-slate-50 rounded-2xl border border-slate-200 border-dashed flex flex-col items-center justify-center text-slate-400">
+                                    <svg class="w-16 h-16 mb-4 text-slate-300" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+                                        </path>
+                                    </svg>
+                                    <p class="font-bold text-sm text-slate-500">Interactive Institutional Analytics
+                                        Dashboard</p>
+                                    <p class="text-xs mt-1">Click to visualize datasets and trends across colleges.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="admin-users" class="sub-view">
+                            <div class="bento p-0 overflow-hidden lg:col-span-12">
+                                <div
+                                    class="p-6 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-50/50">
+                                    <div>
+                                        <h2 class="text-xl font-bold text-slate-800">System Users</h2>
+                                        <p class="text-sm text-slate-500 font-medium mt-1">Manage accounts and
+                                            permissions.</p>
+                                    </div>
+                                    <div class="flex gap-3 w-full md:w-auto">
+                                        <div class="relative flex-1 md:flex-none">
+                                            <input type="text" placeholder="Search users..."
+                                                class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+                                            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none"
+                                                stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                            </svg>
+                                        </div>
+                                        <button onclick="openModal('add-user')"
+                                            class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-md hover:-translate-y-0.5 transition-transform flex items-center gap-2 whitespace-nowrap">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M12 4v16m8-8H4"></path>
+                                            </svg>
+                                            Add User
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr
+                                                class="bg-white text-xs font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                                                <th class="p-4 pl-6">Name</th>
+                                                <th class="p-4">Email / ID</th>
+                                                <th class="p-4">Role</th>
+                                                <th class="p-4">Status</th>
+                                                <th class="p-4 pr-6 text-right">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="admin-users-tbody"
+                                            class="text-sm font-medium text-slate-700 divide-y divide-slate-50">
+                                            <tr id="user-row-AC" class="hover:bg-slate-50 transition-colors">
+                                                <td class="p-4 pl-6 flex items-center gap-3">
+                                                    <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs"
+                                                        id="user-row-AC-initials">AC</div>
+                                                    <span class="font-bold text-slate-800" id="user-row-AC-name">Alex
+                                                        Carter</span>
+                                                </td>
+                                                <td class="p-4 text-slate-500 text-xs" id="user-row-AC-email">
+                                                    alex@edutrack.edu<br>2024-0182</td>
+                                                <td class="p-4"><span id="user-row-AC-role"
+                                                        class="text-indigo-600 bg-indigo-50 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wide border border-indigo-100">Student</span>
+                                                </td>
+                                                <td class="p-4"><span id="user-row-AC-status"
+                                                        class="flex items-center gap-1.5 text-xs text-emerald-600 font-bold">
+                                                        <div class="w-2 h-2 rounded-full bg-emerald-500"></div> Active
+                                                    </span></td>
+                                                <td class="p-4 pr-6 text-right">
+                                                    <button
+                                                        onclick="openModal('edit-user', {id: 'user-row-AC', name: document.getElementById('user-row-AC-name').innerText, role: 'Student', status: 'Active'})"
+                                                        class="text-slate-400 hover:text-indigo-600 transition-colors p-1"><svg
+                                                            class="w-4 h-4" fill="none" stroke="currentColor"
+                                                            viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                                stroke-width="2"
+                                                                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z">
+                                                            </path>
+                                                        </svg></button>
+                                                </td>
+                                            </tr>
+                                            <tr id="user-row-PS" class="hover:bg-slate-50 transition-colors">
+                                                <td class="p-4 pl-6 flex items-center gap-3">
+                                                    <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-xs"
+                                                        id="user-row-PS-initials">PS</div>
+                                                    <span class="font-bold text-slate-800" id="user-row-PS-name">Prof.
+                                                        Smith</span>
+                                                </td>
+                                                <td class="p-4 text-slate-500 text-xs" id="user-row-PS-email">
+                                                    smith@edutrack.edu<br>FAC-092</td>
+                                                <td class="p-4"><span id="user-row-PS-role"
+                                                        class="text-amber-600 bg-amber-50 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wide border border-amber-100">Teacher</span>
+                                                </td>
+                                                <td class="p-4"><span id="user-row-PS-status"
+                                                        class="flex items-center gap-1.5 text-xs text-emerald-600 font-bold">
+                                                        <div class="w-2 h-2 rounded-full bg-emerald-500"></div> Active
+                                                    </span></td>
+                                                <td class="p-4 pr-6 text-right">
+                                                    <button
+                                                        onclick="openModal('edit-user', {id: 'user-row-PS', name: document.getElementById('user-row-PS-name').innerText, role: 'Teacher', status: 'Active'})"
+                                                        class="text-slate-400 hover:text-indigo-600 transition-colors p-1"><svg
+                                                            class="w-4 h-4" fill="none" stroke="currentColor"
+                                                            viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                                stroke-width="2"
+                                                                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z">
+                                                            </path>
+                                                        </svg></button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="admin-analytics" class="sub-view">
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <div
+                                    class="bento p-8 col-span-1 lg:col-span-2 grad-bg text-white relative overflow-hidden">
+                                    <div
+                                        class="absolute right-0 top-0 w-64 h-64 bg-white opacity-5 rounded-full blur-2xl transform translate-x-1/2 -translate-y-1/2">
+                                    </div>
+                                    <h2 class="text-2xl font-extrabold mb-2 relative z-10">Institutional Health Overview
+                                    </h2>
+                                    <p class="text-white/80 font-medium text-sm relative z-10">AI-driven metrics
+                                        aggregated across all departments.</p>
+                                </div>
+
+                                <div class="bento p-6 flex flex-col h-80">
+                                    <h3 class="font-bold text-slate-800 mb-6 flex justify-between items-center">
+                                        Department Pass Rates
+                                        <button class="text-xs text-indigo-600 bg-indigo-50 px-2 py-1 rounded">Export
+                                            CSV</button>
+                                    </h3>
+                                    <div class="flex-1 flex items-end justify-around gap-2 px-4 pb-2">
+                                        <div
+                                            class="w-full max-w-[40px] h-full group relative flex flex-col items-center justify-end gap-2">
+                                            <span
+                                                class="opacity-0 group-hover:opacity-100 transition-opacity text-[10px] font-bold text-slate-500 absolute top-0">85%</span>
+                                            <div
+                                                class="w-full bg-slate-100 rounded-t-lg relative overflow-hidden flex items-end h-[85%]">
+                                                <div class="w-full bg-indigo-500 rounded-t-lg transition-all"
+                                                    style="height: 85%;"></div>
+                                            </div>
+                                            <span class="text-xs font-bold text-slate-400">BSCS</span>
+                                        </div>
+
+                                        <div
+                                            class="w-full max-w-[40px] h-full group relative flex flex-col items-center justify-end gap-2">
+                                            <span
+                                                class="opacity-0 group-hover:opacity-100 transition-opacity text-[10px] font-bold text-slate-500 absolute top-0">72%</span>
+                                            <div
+                                                class="w-full bg-slate-100 rounded-t-lg relative overflow-hidden flex items-end h-[85%]">
+                                                <div class="w-full bg-indigo-400 rounded-t-lg transition-all"
+                                                    style="height: 72%;"></div>
+                                            </div>
+                                            <span class="text-xs font-bold text-slate-400">BSIT</span>
+                                        </div>
+
+                                        <div
+                                            class="w-full max-w-[40px] h-full group relative flex flex-col items-center justify-end gap-2">
+                                            <span
+                                                class="opacity-0 group-hover:opacity-100 transition-opacity text-[10px] font-bold text-rose-500 absolute top-0">60%</span>
+                                            <div
+                                                class="w-full bg-slate-100 rounded-t-lg relative overflow-hidden flex items-end h-[85%]">
+                                                <div class="w-full bg-rose-400 rounded-t-lg transition-all"
+                                                    style="height: 60%;"></div>
+                                            </div>
+                                            <span class="text-xs font-bold text-slate-400">BSEd</span>
+                                        </div>
+
+                                        <div
+                                            class="w-full max-w-[40px] h-full group relative flex flex-col items-center justify-end gap-2">
+                                            <span
+                                                class="opacity-0 group-hover:opacity-100 transition-opacity text-[10px] font-bold text-slate-500 absolute top-0">91%</span>
+                                            <div
+                                                class="w-full bg-slate-100 rounded-t-lg relative overflow-hidden flex items-end h-[85%]">
+                                                <div class="w-full bg-emerald-400 rounded-t-lg transition-all"
+                                                    style="height: 91%;"></div>
+                                            </div>
+                                            <span class="text-xs font-bold text-slate-400">BSBA</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bento p-6 flex flex-col h-80">
+                                    <h3 class="font-bold text-slate-800 mb-6 flex justify-between items-center">
+                                        At-Risk Student Distribution
+                                        <button class="text-xs text-indigo-600 bg-indigo-50 px-2 py-1 rounded">View
+                                            Details</button>
+                                    </h3>
+                                    <div class="flex-1 flex flex-col justify-center gap-5 px-4">
+                                        <div>
+                                            <div class="flex justify-between text-xs font-bold mb-1"><span
+                                                    class="text-slate-600">Poor Attendance</span><span
+                                                    class="text-rose-500">12%</span></div>
+                                            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                                                <div class="bg-rose-500 h-2 rounded-full" style="width: 12%"></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between text-xs font-bold mb-1"><span
+                                                    class="text-slate-600">Failing Grades</span><span
+                                                    class="text-amber-500">18%</span></div>
+                                            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                                                <div class="bg-amber-500 h-2 rounded-full" style="width: 18%"></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between text-xs font-bold mb-1"><span
+                                                    class="text-slate-600">Missing Assignments</span><span
+                                                    class="text-indigo-500">25%</span></div>
+                                            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                                                <div class="bg-indigo-500 h-2 rounded-full" style="width: 25%"></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between text-xs font-bold mb-1"><span
+                                                    class="text-slate-600">Behavioral Flag</span><span
+                                                    class="text-slate-400">4%</span></div>
+                                            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                                                <div class="bg-slate-400 h-2 rounded-full" style="width: 4%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-backdrop"
+        class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] hidden flex-col justify-center items-center opacity-0 transition-opacity duration-300 p-4">
+        <div id="modal-container"
+            class="bg-white rounded-[24px] shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col transform scale-95 transition-transform duration-300">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                <h3 id="modal-header-title" class="font-bold text-slate-800 tracking-tight">System Notice</h3>
+                <button onclick="closeModal()"
+                    class="text-slate-400 hover:text-rose-500 transition-colors p-1 rounded-lg hover:bg-rose-50">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+            <div id="modal-body" class="p-6 overflow-y-auto flex-1"></div>
+        </div>
+    </div>
+
+    <script>
+        const navConfigs = {
+            student: [
+                { id: 'student-dashboard', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>', label: 'Dashboard', active: true },
+                { id: 'student-grades', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>', label: 'Grades & Analytics', active: false },
+                { id: 'student-attendance', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>', label: 'Attendance', active: false },
+                { id: 'student-ai', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>', label: 'AI Study Plan', active: false },
+            ],
+            teacher: [
+                { id: 'teacher-class', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>', label: 'Class Overview', active: true },
+                { id: 'teacher-grades', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>', label: 'Gradebook', active: false },
+                { id: 'teacher-interventions', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>', label: 'Interventions', active: false },
+            ],
+            parent: [
+                { id: 'parent-overview', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>', label: 'Child Overview', active: true },
+                { id: 'parent-alerts', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>', label: 'Alerts & Notices', active: false },
+                { id: 'parent-messages', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>', label: 'Teacher Messages', active: false },
+            ],
+            admin: [
+                { id: 'admin-dashboard', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>', label: 'System Dashboard', active: true },
+                { id: 'admin-users', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>', label: 'User Management', active: false },
+                { id: 'admin-analytics', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>', label: 'Institution Analytics', active: false },
+            ]
+        };
+
+        const userProfiles = {
+            student: { name: 'Alex Carter', label: 'BSCS Student', initials: 'AC', avatarBg: 'grad-bg', color: 'text-white' },
+            teacher: { name: 'Prof. Smith', label: 'Faculty - CS Dept', initials: 'PS', avatarBg: 'bg-indigo-100', color: 'text-indigo-600' },
+            parent: { name: 'Mr. Carter', label: 'Parent Portal', initials: 'MC', avatarBg: 'bg-emerald-100', color: 'text-emerald-600' },
+            admin: { name: 'System Admin', label: 'Administrator', initials: 'SA', avatarBg: 'bg-slate-800', color: 'text-white' }
+        };
+
+        const modalTemplates = {
+            task: (data) => `
+            <div class="flex items-center gap-4 mb-5">
+                <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800">${data.title}</h2>
+                    <span class="inline-block mt-1 text-xs font-bold text-rose-600 bg-rose-100 px-2 py-0.5 rounded">Due ${data.due}</span>
+                </div>
+            </div>
+            <p class="text-sm text-slate-600 font-medium mb-6 leading-relaxed">${data.desc}</p>
+            <div class="p-4 bg-slate-50 border border-slate-100 rounded-xl mb-6 flex justify-between items-center">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">Status</span>
+                <span class="flex items-center gap-1.5 text-sm font-bold text-amber-600">
+                    <div class="w-2 h-2 rounded-full bg-amber-500"></div> ${data.status}
+                </span>
+            </div>
+            <button onclick="closeModal(); showToast('Submission portal opened', 'info')" class="w-full py-3.5 bg-indigo-600 text-white rounded-xl font-bold text-sm shadow-md hover:bg-indigo-700 transition-colors">Upload Submission</button>
+        `,
+            course: (data) => `
+            <div class="flex justify-between items-start mb-6 pb-6 border-b border-slate-100">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800">${data.name}</h2>
+                    <p class="text-sm text-slate-500 font-medium mt-1">Instructor: ${data.instructor}</p>
+                </div>
+                <div class="text-right">
+                    <span class="block text-3xl font-extrabold grad-text">${data.grade}</span>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Final Grade</span>
+                </div>
+            </div>
+            <h4 class="text-sm font-bold text-slate-800 mb-3">Grade Breakdown</h4>
+            <div class="space-y-2 mb-6">
+                <div class="flex justify-between items-center p-3.5 bg-slate-50 border border-slate-100 rounded-xl">
+                    <span class="text-sm font-bold text-slate-600">Midterm Exam</span>
+                    <span class="text-sm font-extrabold text-indigo-600">1.25</span>
+                </div>
+                <div class="flex justify-between items-center p-3.5 bg-slate-50 border border-slate-100 rounded-xl">
+                    <span class="text-sm font-bold text-slate-600">Final Project</span>
+                    <span class="text-sm font-extrabold text-indigo-600">1.00</span>
+                </div>
+                <div class="flex justify-between items-center p-3.5 bg-emerald-50/50 border border-emerald-100 rounded-xl">
+                    <span class="text-sm font-bold text-emerald-700">Attendance Rating</span>
+                    <span class="text-sm font-extrabold text-emerald-600">98%</span>
+                </div>
+            </div>
+            <div class="p-4 bg-indigo-50 border border-indigo-100 rounded-xl">
+                <h4 class="text-xs font-bold text-indigo-900 mb-2 uppercase tracking-wide">Instructor Remarks</h4>
+                <p class="text-sm text-indigo-700 font-medium">Exceptional output on the final project. Demonstrates deep understanding of core concepts.</p>
+            </div>
+        `,
+            'student-profile': (data) => `
+            <div class="flex items-center gap-4 mb-6 pb-6 border-b border-slate-100">
+                <div class="w-16 h-16 rounded-full grad-bg text-white flex items-center justify-center font-bold text-2xl shadow-md">
+                    ${data.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()}
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800">${data.name}</h2>
+                    <p class="text-sm text-slate-500 font-medium mt-1">ID: ${data.id} • BSCS 3A</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="p-4 bg-slate-50 border border-slate-100 rounded-xl text-center">
+                    <span class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1">Attendance</span>
+                    <span class="text-2xl font-extrabold text-slate-800">${data.att}</span>
+                </div>
+                <div class="p-4 bg-slate-50 border border-slate-100 rounded-xl text-center">
+                    <span class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1">Current Grade</span>
+                    <span class="text-2xl font-extrabold text-slate-800">${data.grade}</span>
+                </div>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button onclick="closeModal(); switchTab('teacher-grades')" class="flex-1 py-3 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-50 transition-colors">View Gradebook</button>
+                <button onclick="openModal('schedule-meeting', {name: '${data.name}'})" class="flex-1 py-3 bg-rose-50 text-rose-600 border border-rose-100 rounded-xl font-bold text-sm hover:bg-rose-100 transition-colors">Flag Student</button>
+            </div>
+        `,
+            'schedule-meeting': (data) => `
+            <div class="mb-4">
+                <h2 class="text-xl font-bold text-slate-800">Schedule Meeting</h2>
+                <p class="text-sm text-slate-500">Student: <span class="font-bold text-slate-700">${data.name}</span></p>
+            </div>
+            <form onsubmit="submitScheduleMeeting(event)">
+                <div class="space-y-4 mb-6">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label class="form-label">Date</label><input type="date" class="form-input" required></div>
+                        <div><label class="form-label">Time</label><input type="time" class="form-input" required></div>
+                    </div>
+                    <div>
+                        <label class="form-label">Meeting Focus / Notes</label>
+                        <textarea class="form-input h-24 resize-none" required placeholder="Discussing academic performance, recent absences, etc."></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-indigo-600 text-white rounded-xl font-bold text-sm shadow-md hover:bg-indigo-700 transition-colors">Confirm Schedule</button>
+            </form>
+        `,
+            'message-parent': (data) => `
+            <div class="mb-4">
+                <h2 class="text-xl font-bold text-slate-800">Direct Message</h2>
+                <p class="text-sm text-slate-500">To Parent/Guardian of <span class="font-bold text-slate-700">${data.name}</span></p>
+            </div>
+            <form onsubmit="submitMessageParent(event, '${data.name}')">
+                <div class="mb-6">
+                    <label class="form-label">Message Content</label>
+                    <textarea id="teacher-msg-input" class="form-input h-32 resize-none" required placeholder="Type your message to the parent here..."></textarea>
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-indigo-600 text-white rounded-xl font-bold text-sm shadow-md hover:bg-indigo-700 transition-colors">Send Message</button>
+            </form>
+        `,
+            'take-attendance': () => `
+            <div class="mb-4">
+                <h2 class="text-xl font-bold text-slate-800">Take Attendance</h2>
+                <p class="text-sm text-slate-500">BSCS 3A - Web Development. <span class="font-bold">Uncheck to mark absent.</span></p>
+            </div>
+            <form onsubmit="submitAttendance(event)">
+                <div class="space-y-2 mb-6 max-h-60 overflow-y-auto pr-2">
+                    <label class="flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors">
+                        <span class="text-sm font-bold text-slate-700">Alex Carter</span>
+                        <input type="checkbox" id="att-jd" class="custom-checkbox" checked>
+                    </label>
+                    <label class="flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors">
+                        <span class="text-sm font-bold text-slate-700">Mark Dela Cruz</span>
+                        <input type="checkbox" class="custom-checkbox" checked>
+                    </label>
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-indigo-600 text-white rounded-xl font-bold text-sm shadow-md hover:bg-indigo-700 transition-colors">Save Attendance Log</button>
+            </form>
+        `,
+            'add-user': () => `
+            <div class="mb-6">
+                <h2 class="text-xl font-bold text-slate-800">Register New User</h2>
+                <p class="text-sm text-slate-500 font-medium mt-1">Create a new system account with specific access rights.</p>
+            </div>
+            <form onsubmit="submitAddUser(event)">
+                <div class="space-y-4 mb-6">
+                    <div>
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="new-user-name" class="form-input" required placeholder="e.g. Jane Smith">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="form-label">Role</label>
+                            <select id="new-user-role" class="form-input">
+                                <option value="Student">Student</option>
+                                <option value="Teacher">Teacher</option>
+                                <option value="Parent">Parent</option>
+                                <option value="Admin">Admin</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">ID Number</label>
+                            <input type="text" class="form-input" placeholder="Auto-generated">
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3.5 grad-bg text-white rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition-transform transform hover:-translate-y-0.5">Create Account</button>
+            </form>
+        `,
+            'edit-user': (data) => `
+            <div class="mb-6">
+                <h2 class="text-xl font-bold text-slate-800">Edit User Details</h2>
+            </div>
+            <form onsubmit="submitEditUser(event, '${data.id}')">
+                <div class="space-y-4 mb-6">
+                    <div><label class="form-label">Full Name</label><input type="text" id="edit-user-name" class="form-input" value="${data.name}" required></div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="form-label">Role</label>
+                            <select id="edit-user-role" class="form-input">
+                                <option value="Student" ${data.role === 'Student' ? 'selected' : ''}>Student</option>
+                                <option value="Teacher" ${data.role === 'Teacher' ? 'selected' : ''}>Teacher</option>
+                                <option value="Parent" ${data.role === 'Parent' ? 'selected' : ''}>Parent</option>
+                                <option value="Admin" ${data.role === 'Admin' ? 'selected' : ''}>Admin</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Status</label>
+                            <select id="edit-user-status" class="form-input">
+                                <option value="Active" ${data.status === 'Active' ? 'selected' : ''}>Active</option>
+                                <option value="Inactive" ${data.status === 'Inactive' ? 'selected' : ''}>Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-indigo-600 text-white rounded-xl font-bold text-sm shadow-md hover:bg-indigo-700 transition-colors">Save Changes</button>
+            </form>
+        `,
+            'notifications': () => `
+            <div class="space-y-3">
+                <div class="p-4 bg-indigo-50 border border-indigo-100 rounded-xl">
+                    <h4 class="font-bold text-indigo-900 text-sm">System Update</h4>
+                    <p class="text-xs text-indigo-700 mt-1 font-medium">EduTrack version 2.1 is now live with enhanced AI predictive features.</p>
+                </div>
+                <div class="p-4 bg-slate-50 border border-slate-100 rounded-xl">
+                    <h4 class="font-bold text-slate-800 text-sm">Maintenance Notice</h4>
+                    <p class="text-xs text-slate-500 mt-1 font-medium">Scheduled downtime this Saturday at 2:00 AM PST.</p>
+                </div>
+            </div>
+            <button onclick="closeModal()" class="w-full mt-6 py-3 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-200 transition-colors">Close</button>
+        `,
+            'profile-settings': () => `
+            <div class="mb-4">
+                <h2 class="text-xl font-bold text-slate-800">Quick Settings</h2>
+            </div>
+            <div class="space-y-4 mb-6">
+                <div>
+                    <label class="form-label">Email Notifications</label>
+                    <select class="form-input">
+                        <option>All Alerts & Messages</option>
+                        <option>Important Alerts Only</option>
+                        <option>None</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">Interface Theme</label>
+                    <select class="form-input">
+                        <option>System Default</option>
+                        <option>Light Mode</option>
+                        <option>Dark Mode</option>
+                    </select>
+                </div>
+            </div>
+            <button onclick="closeModal(); showToast('Preferences saved successfully.', 'success')" class="w-full py-3.5 bg-indigo-600 text-white rounded-xl font-bold text-sm shadow-md hover:bg-indigo-700 transition-colors">Save Preferences</button>
+        `,
+            'support-center': () => `
+            <div class="mb-4">
+                <h2 class="text-xl font-bold text-slate-800">Support Center</h2>
+                <p class="text-sm text-slate-500 font-medium">Create a ticket and our technical team will assist you.</p>
+            </div>
+            <form onsubmit="event.preventDefault(); closeModal(); showToast('Support ticket #T-842 submitted.', 'success')">
+                <div class="mb-6">
+                    <label class="form-label">Describe the issue</label>
+                    <textarea class="form-input h-28 resize-none" required placeholder="E.g., I cannot access the new grade records..."></textarea>
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-indigo-600 text-white rounded-xl font-bold text-sm shadow-md hover:bg-indigo-700 transition-colors">Submit Ticket</button>
+            </form>
+        `,
+            alert: (data) => `
+            <div class="flex items-start gap-4 mb-6">
+                <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-500 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800 leading-tight">${data.title}</h2>
+                    <span class="text-xs text-slate-400 font-bold mt-1 block">${data.date}</span>
+                </div>
+            </div>
+            <div class="p-5 bg-slate-50 border border-slate-100 rounded-xl text-sm text-slate-700 font-medium leading-relaxed">
+                ${data.fullText}
+            </div>
+            <div class="mt-6 flex gap-3">
+                <button onclick="closeModal()" class="flex-1 py-3 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-50 transition-colors">Acknowledge</button>
+                <button onclick="closeModal(); switchTab('parent-messages')" class="flex-1 py-3 bg-indigo-600 text-white rounded-xl font-bold text-sm shadow-md hover:bg-indigo-700 transition-colors">Message Teacher</button>
+            </div>
+        `,
+            analytics: () => `
+            <div class="mb-6">
+                <h2 class="text-xl font-bold text-slate-800">Detailed Institutional Analytics</h2>
+                <p class="text-sm text-slate-500 font-medium mt-1">Cross-department performance matrix.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="p-4 bg-emerald-50/50 border border-emerald-100 rounded-xl flex flex-col justify-between">
+                    <span class="text-xs font-bold text-emerald-600 uppercase mb-2">Highest Performing</span>
+                    <span class="text-lg font-bold text-emerald-800">BSBA (91% Pass)</span>
+                </div>
+                <div class="p-4 bg-rose-50/50 border border-rose-100 rounded-xl flex flex-col justify-between">
+                    <span class="text-xs font-bold text-rose-600 uppercase mb-2">Most At-Risk</span>
+                    <span class="text-lg font-bold text-rose-800">BSEd (60% Pass)</span>
+                </div>
+            </div>
+            <div class="p-4 bg-indigo-50 border border-indigo-100 rounded-xl mb-6">
+                <h4 class="text-xs font-bold text-indigo-900 mb-2 uppercase tracking-wide">AI Prediction Insight</h4>
+                <p class="text-sm text-indigo-700 font-medium">The model predicts a 15% increase in dropouts for BSEd if intervention is not applied within 14 days based on historical attendance correlations.</p>
+            </div>
+            <button onclick="closeModal(); showToast('Exporting Institutional Report PDF...', 'success')" class="w-full py-3.5 bg-indigo-600 text-white rounded-xl font-bold text-sm shadow-md hover:bg-indigo-700 transition-all">Export Full Report</button>
+        `
+        };
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const colorClass = type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                : type === 'error' ? 'bg-rose-50 border-rose-200 text-rose-800'
+                    : 'bg-indigo-50 border-indigo-200 text-indigo-800';
+
+            toast.className = `px-5 py-3.5 rounded-2xl border shadow-lg flex items-center gap-3 transform transition-all duration-300 translate-y-10 opacity-0 ${colorClass}`;
+            toast.innerHTML = `<span class="font-bold text-sm">${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => { toast.classList.remove('translate-y-10', 'opacity-0'); }, 10);
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function togglePassword(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>`;
+            } else {
+                input.type = 'password';
+                icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>`;
+            }
+        }
+
+        function switchAuthTab(tab) {
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            const formLogin = document.getElementById('login-form');
+            const formRegister = document.getElementById('register-form');
+            const title = document.getElementById('auth-title');
+            const subtitle = document.getElementById('auth-subtitle');
+
+            formLogin.classList.remove('active');
+            formRegister.classList.remove('active');
+
+            if (tab === 'login') {
+                tabLogin.className = 'flex-1 py-2 text-sm font-bold rounded-lg bg-white text-indigo-600 shadow-sm transition-all border border-slate-200/50';
+                tabRegister.className = 'flex-1 py-2 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition-all border border-transparent';
+                formLogin.classList.add('active');
+                title.innerText = 'Welcome Back';
+                subtitle.innerText = 'Enter your credentials to access your portal.';
+            } else {
+                tabRegister.className = 'flex-1 py-2 text-sm font-bold rounded-lg bg-white text-indigo-600 shadow-sm transition-all border border-slate-200/50';
+                tabLogin.className = 'flex-1 py-2 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition-all border border-transparent';
+                formRegister.classList.add('active');
+                title.innerText = 'Create Account';
+                subtitle.innerText = 'Join EduTrack to monitor performance smartly.';
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const role = document.getElementById('login-role').value;
+            showToast(`Authenticating as ${role.toUpperCase()}...`, 'info');
+
+            setTimeout(() => {
+                document.getElementById('auth-view').classList.remove('active');
+                setTimeout(() => {
+                    document.getElementById('auth-view').style.display = 'none';
+                    document.getElementById('app-view').style.display = 'flex';
+                    void document.getElementById('app-view').offsetWidth;
+                    document.getElementById('app-view').classList.add('active');
+
+                    switchRole(role);
+                    showToast('Login successful!', 'success');
+                }, 400);
+            }, 800);
+        }
+
+        function handleLogout() {
+            showToast('Logging out...', 'info');
+            setTimeout(() => {
+                document.getElementById('app-view').classList.remove('active');
+                setTimeout(() => {
+                    document.getElementById('app-view').style.display = 'none';
+                    document.getElementById('auth-view').style.display = 'flex';
+                    void document.getElementById('auth-view').offsetWidth;
+                    document.getElementById('auth-view').classList.add('active');
+                }, 400);
+            }, 500);
+        }
+
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+
+            if (sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+                setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('opacity-0');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+            }
+        }
+
+        function switchTab(tabId, element, titleOverride) {
+            document.querySelectorAll('#sidebar-nav .nav-item').forEach(el => el.classList.remove('active'));
+            if (element && element.classList.contains('nav-item')) {
+                element.classList.add('active');
+            } else if (tabId) {
+                const targetNav = document.querySelector(`#sidebar-nav .nav-item[data-id="${tabId}"]`);
+                if (targetNav) targetNav.classList.add('active');
+            }
+
+            document.querySelectorAll('.view-section.active .sub-view').forEach(el => el.classList.remove('active'));
+            if (tabId && document.getElementById(tabId)) {
+                document.getElementById(tabId).classList.add('active');
+            } else if (tabId) {
+                showToast(`Module '${titleOverride || tabId}' is under development.`, 'info');
+            }
+
+            if (titleOverride) {
+                document.getElementById('current-page-title').innerText = titleOverride;
+            } else if (element && element.innerText) {
+                document.getElementById('current-page-title').innerText = element.innerText.trim();
+            }
+
+            document.getElementById('main-scroll-area').scrollTop = 0;
+
+            // Close mobile menu if open
+            if (window.innerWidth < 768) {
+                const sidebar = document.getElementById('sidebar');
+                if (!sidebar.classList.contains('-translate-x-full')) {
+                    toggleMobileMenu();
+                }
+            }
+        }
+
+        function renderSidebar(role) {
+            const navContainer = document.getElementById('sidebar-nav');
+            navContainer.innerHTML = '';
+
+            navConfigs[role].forEach((item) => {
+                const clickAction = `onclick="switchTab('${item.id}', this, '${item.label}')"`;
+
+                const navHtml = `
+            <div class="nav-item ${item.active ? 'active' : ''}" data-id="${item.id}" ${clickAction}>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">${item.icon}</svg>
+                ${item.label}
+            </div>
+        `;
+                navContainer.insertAdjacentHTML('beforeend', navHtml);
+            });
+        }
+
+        function switchRole(role) {
+            const profile = userProfiles[role];
+            document.getElementById('user-name').innerText = profile.name;
+            document.getElementById('user-role-label').innerText = profile.label;
+
+            const avatar = document.getElementById('user-avatar');
+            avatar.className = `w-10 h-10 rounded-full flex items-center justify-center font-bold shadow-md border-2 border-white transition-all ${profile.avatarBg} ${profile.color}`;
+            avatar.innerText = profile.initials;
+
+            renderSidebar(role);
+
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+
+            setTimeout(() => {
+                const activeView = document.getElementById(`view-${role}`);
+                if (activeView) {
+                    activeView.classList.add('active');
+                    const firstTab = navConfigs[role][0];
+                    switchTab(firstTab.id, null, firstTab.label);
+                }
+            }, 50);
+
+            document.getElementById('main-scroll-area').scrollTop = 0;
+        }
+
+        function openModal(type, data = {}) {
+            const backdrop = document.getElementById('modal-backdrop');
+            const container = document.getElementById('modal-container');
+            const body = document.getElementById('modal-body');
+            const titleEl = document.getElementById('modal-header-title');
+
+            const titleMap = {
+                task: 'Task Details',
+                course: 'Course Overview',
+                'student-profile': 'Student Academic Profile',
+                'schedule-meeting': 'Intervention Required',
+                'message-parent': 'Contact Guardian',
+                'take-attendance': 'Class Attendance',
+                'add-user': 'System Management',
+                'edit-user': 'System Management',
+                alert: 'System Notice',
+                analytics: 'AI Report generated',
+                notifications: 'Notifications',
+                'profile-settings': 'Settings',
+                'support-center': 'Help & Support'
+            };
+            titleEl.innerText = titleMap[type] || 'Details';
+
+            body.innerHTML = modalTemplates[type](data);
+
+            backdrop.classList.remove('hidden');
+            backdrop.style.display = 'flex';
+
+            setTimeout(() => {
+                backdrop.classList.remove('opacity-0');
+                container.classList.remove('scale-95');
+            }, 10);
+        }
+
+        function closeModal() {
+            const backdrop = document.getElementById('modal-backdrop');
+            const container = document.getElementById('modal-container');
+
+            backdrop.classList.add('opacity-0');
+            container.classList.add('scale-95');
+
+            setTimeout(() => {
+                backdrop.classList.add('hidden');
+                backdrop.style.display = 'none';
+                document.getElementById('modal-body').innerHTML = '';
+            }, 300);
+        }
+
+        function sendParentMessage() {
+            const input = document.getElementById('parent-chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            const chatBox = document.getElementById('parent-chat-box');
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const msgHtml = `
+        <div class="flex flex-col items-end max-w-[80%] self-end">
+            <div class="grad-bg text-white p-3.5 rounded-2xl rounded-tr-sm text-sm font-medium shadow-md shadow-indigo-500/20">
+                ${text}
+            </div>
+            <span class="text-[10px] text-slate-400 font-bold mt-1 mr-1">${time}</span>
+        </div>`;
+
+            chatBox.insertAdjacentHTML('beforeend', msgHtml);
+            input.value = '';
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function submitScheduleMeeting(e) {
+            e.preventDefault();
+            closeModal();
+            showToast('Meeting scheduled and calendar invite sent.', 'success');
+        }
+
+        function submitMessageParent(e, name) {
+            e.preventDefault();
+            const msg = document.getElementById('teacher-msg-input').value;
+            closeModal();
+            showToast('Message sent to parent successfully.', 'success');
+
+            // Append to parent chat box for connected flow simulation
+            const chatBox = document.getElementById('parent-chat-box');
+            if (chatBox) {
+                const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const msgHtml = `
+            <div class="flex flex-col items-start max-w-[80%]">
+                <div class="bg-slate-100 text-slate-800 p-3.5 rounded-2xl rounded-tl-sm text-sm font-medium">
+                    ${msg}
+                </div>
+                <span class="text-[10px] text-slate-400 font-bold mt-1 ml-1">${time}</span>
+            </div>`;
+                chatBox.insertAdjacentHTML('beforeend', msgHtml);
+            }
+        }
+
+        function submitAttendance(e) {
+            e.preventDefault();
+            const isPresent = document.getElementById('att-jd').checked;
+
+            if (isPresent) {
+                // Update connected student view for demo
+                const percent = document.getElementById('student-att-percentage');
+                const presentDash = document.getElementById('student-att-present-dash');
+                const presentDesc = document.getElementById('student-att-present-desc');
+                const dashPercent = document.getElementById('student-att-percentage-dash');
+
+                if (percent) percent.innerText = '95%';
+                if (dashPercent) dashPercent.innerText = '95%';
+                if (presentDash) presentDash.innerText = '46';
+                if (presentDesc) presentDesc.innerText = '46';
+
+                // Add log entry
+                const logBox = document.getElementById('student-att-logs');
+                if (logBox) {
+                    logBox.insertAdjacentHTML('afterbegin', `
+                    <div class="flex items-center justify-between p-4 bg-emerald-50/50 border border-emerald-100 rounded-xl">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm">Web Development (Manual)</h4>
+                                <p class="text-xs text-slate-500">Just now</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold text-emerald-600 bg-emerald-100 px-3 py-1 rounded-full">Present</span>
+                    </div>
+                `);
+                }
+            }
+
+            closeModal();
+            showToast('Attendance log saved successfully.', 'success');
+        }
+
+        function submitAddUser(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-user-name').value;
+            const role = document.getElementById('new-user-role').value;
+            const tbody = document.getElementById('admin-users-tbody');
+            const initials = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            const cleanName = name.toLowerCase().replace(/\s/g, '');
+            const rowId = 'user-row-' + new Date().getTime();
+
+            const row = `
+        <tr id="${rowId}" class="hover:bg-slate-50 transition-colors">
+            <td class="p-4 pl-6 flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs" id="${rowId}-initials">${initials}</div>
+                <span class="font-bold text-slate-800" id="${rowId}-name">${name}</span>
+            </td>
+            <td class="p-4 text-slate-500 text-xs" id="${rowId}-email">${cleanName}@edutrack.edu<br>NEW-001</td>
+            <td class="p-4"><span id="${rowId}-role" class="text-indigo-600 bg-indigo-50 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wide border border-indigo-100">${role}</span></td>
+            <td class="p-4"><span id="${rowId}-status" class="flex items-center gap-1.5 text-xs text-emerald-600 font-bold"><div class="w-2 h-2 rounded-full bg-emerald-500"></div> Active</span></td>
+            <td class="p-4 pr-6 text-right">
+                <button onclick="openModal('edit-user', {id: '${rowId}', name: document.getElementById('${rowId}-name').innerText, role: '${role}', status: 'Active'})" class="text-slate-400 hover:text-indigo-600 transition-colors p-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg></button>
+            </td>
+        </tr>`;
+
+            tbody.insertAdjacentHTML('afterbegin', row);
+            closeModal();
+            showToast('User created successfully', 'success');
+        }
+
+        function submitEditUser(e, rowId) {
+            e.preventDefault();
+            const name = document.getElementById('edit-user-name').value;
+            const role = document.getElementById('edit-user-role').value;
+            const status = document.getElementById('edit-user-status').value;
+
+            const initialsEl = document.getElementById(`${rowId}-initials`);
+            const nameEl = document.getElementById(`${rowId}-name`);
+            const roleEl = document.getElementById(`${rowId}-role`);
+            const statusEl = document.getElementById(`${rowId}-status`);
+
+            if (nameEl) nameEl.innerText = name;
+            if (initialsEl) initialsEl.innerText = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+
+            if (roleEl) {
+                roleEl.innerText = role;
+                // Switch colors based on role (simple demo version)
+                if (role === 'Teacher') roleEl.className = 'text-amber-600 bg-amber-50 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wide border border-amber-100';
+                else if (role === 'Student') roleEl.className = 'text-indigo-600 bg-indigo-50 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wide border border-indigo-100';
+                else roleEl.className = 'text-slate-600 bg-slate-100 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wide border border-slate-200';
+            }
+
+            if (statusEl) {
+                if (status === 'Active') {
+                    statusEl.innerHTML = '<div class="w-2 h-2 rounded-full bg-emerald-500"></div> Active';
+                    statusEl.className = 'flex items-center gap-1.5 text-xs text-emerald-600 font-bold';
+                } else {
+                    statusEl.innerHTML = '<div class="w-2 h-2 rounded-full bg-slate-300"></div> Inactive';
+                    statusEl.className = 'flex items-center gap-1.5 text-xs text-slate-400 font-bold';
+                }
+            }
+
+            // Update the onclick attached to the edit button to reflect new data
+            const row = document.getElementById(rowId);
+            if (row) {
+                const btn = row.querySelector('td.text-right button');
+                if (btn) {
+                    btn.setAttribute('onclick', `openModal('edit-user', {id: '${rowId}', name: document.getElementById('${rowId}-name').innerText, role: '${role}', status: '${status}'})`);
+                }
+            }
+
+            closeModal();
+            showToast('User updated successfully', 'success');
+        }
+
+        function saveAllGrades() {
+            const inputs = document.querySelectorAll('#teacher-grades input.border-indigo-200');
+            const jdGradeInput = document.getElementById('teacher-input-jd-webdev');
+
+            if (jdGradeInput) {
+                const newGrade = parseFloat(jdGradeInput.value).toFixed(2);
+
+                // Update Teacher display
+                const teacherDisplay = document.getElementById('teacher-grade-jd');
+                if (teacherDisplay) teacherDisplay.innerText = newGrade;
+
+                // Update Student display
+                const studentDisplay = document.getElementById('student-grade-webdev');
+                if (studentDisplay) studentDisplay.innerText = newGrade;
+
+                // Update Parent display
+                const parentDisplay = document.getElementById('parent-grade-webdev');
+                if (parentDisplay) parentDisplay.innerText = newGrade;
+            }
+
+            const allInputs = document.querySelectorAll('#teacher-grades input');
+            allInputs.forEach(input => {
+                input.classList.add('bg-emerald-50', 'text-emerald-700');
+                input.style.borderColor = '#10b981';
+                setTimeout(() => {
+                    input.classList.remove('bg-emerald-50', 'text-emerald-700');
+                    input.style.borderColor = '';
+                }, 1500);
+            });
+            showToast('All grades have been successfully synced and saved.', 'success');
+        }
+
+    </script>
+</body>
+
+</html>
